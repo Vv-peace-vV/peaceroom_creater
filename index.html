@@ -37,7 +37,7 @@ textarea{height:120px;resize:vertical}
 
 <div class="right">
   <div class="bar">미리보기 폭 <input type="range" id="w" min="300" max="780" value="780" style="flex:1"><span id="wv">780px</span></div>
-  <iframe id="stage"></iframe>
+  <iframe id="stage" scrolling="no"></iframe>
 </div>
 
 <script>
@@ -51,8 +51,9 @@ const icon = (e,m) => `<div style="margin-top:${m}em">${e}</div>`;
 const MENU = ['파일(F)','친구(B)','기능(A)','도구(T)','도움말(H)'].map(t => `<span>${t}</span>`).join('');
 
 /* ===== 티팟/케이브덕용 코드 생성 =====
-   1em = 화면 폭의 1% (780px 이상 7.8px, 500px 이하 5px 고정)
-   → 500px 기준 원본 px 값 ÷ 5 = em 값 */
+   1em = 화면 폭의 1% (최대 7.8px). 500px일 때 1em = 5px
+   → 원본(500px) px 값 ÷ 5 = em 값. 전체가 같은 비율로 줄어듦
+   → 본문 글자만 max(13px, …)로 13px 아래로 안 내려감 */
 function build(d){
   const models = d.models.filter(m => m.name.trim());
   const rec = !models.length ? '' :
@@ -62,20 +63,21 @@ function build(d){
 `<div><div style="font-size:2.8em;line-height:1.5;font-weight:700">${esc(m.name)}:</div>${m.reason.trim() ? `<div style="font-size:2.6em;line-height:1.25;color:#ACACAC">${br(m.reason)}</div>` : ''}</div>`).join('')}</div>
 </div>`;
 
-  return `<div style="max-width:780px;margin:0 auto;font-family:monospace;font-size:7.8px;font-size:clamp(5px,1vw,7.8px);line-height:1.3;color:#000;word-break:keep-all;word-wrap:break-word">
+  return `<div style="max-width:780px;margin:0 auto;font-family:monospace;font-size:7.8px;font-size:min(1vw,7.8px);line-height:1.3;color:#000;word-break:keep-all;word-wrap:break-word">
 <img src="${IMG_TITLE}" style="display:block;width:100%">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;align-content:center;gap:0 .5em;min-height:2.41em;padding:.2em 1.53em;box-sizing:border-box;font-size:3.2em;letter-spacing:.14em;white-space:nowrap;background:linear-gradient(#F5F5F5,#D4D4D4 54%);border:1px solid #000">${MENU}</div>
-<div style="padding:3.4em 2.8em 3.2em;background:#fff;border:1px solid #042B55;border-top:0;border-radius:0 0 1.6em 1.6em">
+<div style="display:flex;justify-content:space-between;align-items:center;height:2.41em;padding:0 1.53em;box-sizing:border-box;font-size:3.2em;letter-spacing:.14em;white-space:nowrap;background:linear-gradient(#F5F5F5,#D4D4D4 54%);border:1px solid #000">${MENU}</div>
+<div style="padding:3.4em 3em;background:#fff;border:1px solid #042B55;border-top:0;border-radius:0 0 1.6em 1.6em">
 <div style="margin:0 0 .55em .5em;font-size:4em;line-height:1.35">${esc(d.kao)} <span style="letter-spacing:.14em">▼ PEACE</span></div>
-<div style="position:relative;overflow:hidden;padding:2.2em 2.6em 3.6em 1.4em;background:#D8EAA7;border:1px solid #4F8228;border-radius:1.6em">
+<div style="position:relative;overflow:hidden;padding:2.4em 2.8em 3.8em 1.6em;background:#D8EAA7;border:1px solid #4F8228;border-radius:1.6em">
 <img src="${IMG_DOT}" style="position:absolute;left:-24%;top:0;width:159.4%;max-width:none;mix-blend-mode:soft-light">
 <div style="position:relative">
 <div style="margin:0 0 .75em .44em;font-size:3.2em;line-height:1.25;font-weight:700;color:#4F8228">✌크리에이터 코멘트</div>
 <div style="display:flex;align-items:flex-start">
-<div style="flex:none;width:1.229em;font-size:9.6em;line-height:1;text-align:center">
-<div style="position:relative;z-index:1;height:1.396em;box-sizing:border-box;margin-right:-1px;padding-top:.15em;background:#fff;border:1px solid #4F8228;border-right:0;border-radius:.104em 0 0 .104em">😆</div>${icon('🎵',.6875)}${icon('📱',.917)}${icon('🏠',.917)}</div>
+<div style="flex:none;width:1.229em;font-size:9.6em;line-height:1">
+<div style="position:relative;z-index:1;height:1.396em;box-sizing:border-box;margin-right:-1px;padding:.146em 0 0 .0625em;background:#fff;border:1px solid #4F8228;border-right:0;border-radius:.104em 0 0 .104em">😆</div>
+<div style="padding-left:.0625em">${icon('🎵',.667)}${icon('📱',.917)}${icon('🏠',.917)}</div></div>
 <div style="flex:1;min-width:0">
-<div style="min-height:70.1em;box-sizing:border-box;padding:2.8em 4em;background:#fff;border:1px solid #4F8228;border-radius:0 1em 1em 1em"><div style="font-size:2.8em;line-height:1.35;font-weight:700">${esc(d.nick)}:</div><div style="margin-top:.3em;font-size:2.6em;line-height:1.5">${br(d.body)}</div></div>
+<div style="min-height:70.1em;box-sizing:border-box;padding:3em 4.2em;background:#fff;border:1px solid #4F8228;border-radius:0 1em 1em 1em"><div style="font-size:2.8em;line-height:1.35;font-weight:700">${esc(d.nick)}:</div><div style="margin-top:.3em;font-size:2.6em;font-size:max(13px,2.6em);line-height:1.5">${br(d.body)}</div></div>
 ${rec}
 </div></div></div></div></div></div>`.replace(/\n/g,'');
 }
@@ -105,7 +107,7 @@ function renderModels(){
 }
 function update(){
   out = build(d);
-  f.srcdoc = `<!DOCTYPE html><meta charset="UTF-8"><body style="margin:0;background:#eef1f4">${out}</body>`;
+  f.srcdoc = `<!DOCTYPE html><meta charset="UTF-8"><body style="margin:0;overflow:hidden;background:#eef1f4">${out}</body>`;
   $('count').textContent = `${out.length.toLocaleString()} / 10,000자`;
   $('count').className = out.length > 10000 ? 'over' : '';
   localStorage.setItem(KEY, JSON.stringify(d));
