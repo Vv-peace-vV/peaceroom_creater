@@ -54,25 +54,25 @@ const br  = s => esc(s.trim()).replace(/\n/g,'<br>');
 const icon = (e,m) => `<div style="position:relative;left:-${SHIFT}em;display:flex;justify-content:center;margin-top:${m}em">${e}</div>`;
 const MENU = ['파일(F)','친구(B)','기능(A)','도구(T)','도움말(H)'].map(t => `<span>${t}</span>`).join('');
 
-/* 500px 아래로 안 줄어드는 글자 (닉네임·본문·모델·추천이유)
-   max() 대신 calc()+min()으로 "둘 중 큰 값" 계산 */
-const fix = (px,em) => `font-size:${em}em;font-size:calc(${px}px + ${em}em - min(${px}px,${em}em))`;
+/* 닉네임·본문·모델·추천이유: 500px 아래로는 이 크기(px)에서 멈춤 */
+const fs = (px,em) => `font-size:${em}em;font-size:calc(${px}px + ${em}em - min(${px}px,${em}em))`;
 
-/* ===== 티팟/케이브덕용 코드 생성 (나한 샘플 구조 그대로) =====
-   1em = 게시판 칸 폭의 1% (최대 7.8px). 500px일 때 1em = 5px → 원본 px ÷ 5 = em */
+/* ===== 티팟/케이브덕용 코드 생성 =====
+   ★ 타이틀 이미지는 반드시 container-type 상자 "밖"에 (폭을 잡아주는 역할)
+   1em = 칸 폭의 1% (최대 7.8px). 500px일 때 1em = 5px → 원본 px ÷ 5 = em */
 function build(d){
   const models = d.models.filter(m => m.name.trim());
   const rec = !models.length ? '' :
 `<div style="margin-top:2.1em;background:#fff;border:1px solid #9D9D9D;border-radius:1em;overflow:hidden">
 <div style="display:flex;justify-content:space-between;align-items:center;height:5em;padding:0 1em 0 1.2em;background:linear-gradient(#F5F5F5 43%,#D4D4D4 75%);border-bottom:1px solid #9D9D9D"><span style="font-size:3.2em;font-weight:700;letter-spacing:.03em">🔎 추천모델</span><span style="font-size:2.8em;letter-spacing:.14em">▼</span></div>
 <div style="display:flex;flex-direction:column;gap:1.8em;padding:1.6em 3em 1.8em;letter-spacing:.01em">${models.map(m =>
-`<div><div style="${fix(14,2.8)};line-height:1.5;font-weight:700">${esc(m.name)}:</div>${m.reason.trim() ? `<div style="${fix(13,2.6)};line-height:1.25;color:#ACACAC">${br(m.reason)}</div>` : ''}</div>`).join('')}</div>
+`<div><div style="${fs(14,2.8)};line-height:1.5;font-weight:700">${esc(m.name)}:</div>${m.reason.trim() ? `<div style="${fs(13,2.6)};line-height:1.25;color:#ACACAC">${br(m.reason)}</div>` : ''}</div>`).join('')}</div>
 </div>`;
 
   return `<div style="max-width:780px;margin:0 auto;font-family:monospace;line-height:1.3;word-break:keep-all;color:#000">
+<img src="${IMG_TITLE}" style="display:block;width:780px;max-width:100%">
 <div style="position:relative;container-type:inline-size">
 <div style="font-size:7.8px;font-size:min(1cqw,7.8px)">
-<img src="${IMG_TITLE}" style="display:block;width:100%">
 <div style="display:flex;justify-content:space-between;align-items:center;height:2.41em;padding:0 1.53em;box-sizing:border-box;font-size:3.2em;letter-spacing:.14em;white-space:nowrap;background:linear-gradient(#F5F5F5,#D4D4D4 54%);border:1px solid #000">${MENU}</div>
 <div style="padding:3.4em 3em;background:#fff;border:1px solid #042B55;border-top:0;border-radius:0 0 1.6em 1.6em">
 <div style="margin:0 0 .55em .5em;font-size:4em;line-height:1.35">${esc(d.kao)} <span style="letter-spacing:.14em">▼ PEACE</span></div>
@@ -85,7 +85,7 @@ function build(d){
 <div style="position:relative;z-index:1;height:1.396em;box-sizing:border-box;margin-right:-1px;padding-top:.146em;background:#fff;border:1px solid #4F8228;border-right:0;border-radius:.104em 0 0 .104em">😆</div>
 ${icon('🎵',.667)}${icon('📱',.917)}${icon('🏠',.917)}</div>
 <div style="flex:1;min-width:0">
-<div style="min-height:70.1em;box-sizing:border-box;padding:3em 4.2em;background:#fff;border:1px solid #4F8228;border-radius:0 1em 1em 1em"><div style="${fix(14,2.8)};line-height:1.35;font-weight:700">${esc(d.nick)}:</div><div style="margin-top:.3em;${fix(13,2.6)};line-height:1.5">${br(d.body)}</div></div>
+<div style="min-height:70.1em;box-sizing:border-box;padding:3em 4.2em;background:#fff;border:1px solid #4F8228;border-radius:0 1em 1em 1em"><div style="${fs(14,2.8)};line-height:1.35;font-weight:700">${esc(d.nick)}:</div><div style="margin-top:.3em;${fs(13,2.6)};line-height:1.5">${br(d.body)}</div></div>
 ${rec}
 </div></div></div></div></div></div></div></div>`.replace(/\n/g,'');
 }
@@ -114,7 +114,8 @@ function renderModels(){
 }
 function update(){
   out = build(d);
-  f.srcdoc = `<!DOCTYPE html><meta charset="UTF-8"><body style="margin:0;overflow:hidden;background:#eef1f4">${out}</body>`;
+  // 티팟처럼 "내용 크기에 맞춰 폭을 정하는" 조건으로 미리보기
+  f.srcdoc = `<!DOCTYPE html><meta charset="UTF-8"><body style="margin:0;overflow:hidden;background:#eef1f4"><div style="display:flex;flex-direction:column;align-items:center">${out}</div></body>`;
   $('count').textContent = `${out.length.toLocaleString()} / 10,000자`;
   $('count').className = out.length > 10000 ? 'over' : '';
   localStorage.setItem(KEY, JSON.stringify(d));
