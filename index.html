@@ -20,7 +20,7 @@ textarea{height:120px;resize:vertical}
 #count.over{color:#d00;font-weight:bold}
 .right{flex:1;min-width:300px;max-width:800px}
 .bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
-#stage{max-width:100%;margin:0 auto}
+#stage{display:block;max-width:100%;margin:0 auto;border:0}
 </style>
 </head>
 <body>
@@ -37,7 +37,7 @@ textarea{height:120px;resize:vertical}
 
 <div class="right">
   <div class="bar">미리보기 폭 <input type="range" id="w" min="300" max="780" value="780" style="flex:1"><span id="wv">780px</span></div>
-  <div id="stage"></div>
+  <iframe id="stage"></iframe>
 </div>
 
 <script>
@@ -47,38 +47,37 @@ const IMG_DOT   = 'https://i.imgur.com/QLU7Fuy.png';
 const $   = id => document.getElementById(id);
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const br  = s => esc(s.trim()).replace(/\n/g,'<br>');
-const icon = (e,m) => `<div style="margin-top:${m}em;padding-left:.1em">${e}</div>`;
-const MENU = [['파일(F)',1.53],['친구(B)',7.22],['기능(A)',13.03],['도구(T)',18.84],['도움말(H)',24.66]]
-  .map(([t,x]) => `<span style="position:absolute;left:${x}em;top:.69em">${t}</span>`).join('');
+const icon = (e,m) => `<div style="margin-top:${m}em">${e}</div>`;
+const MENU = ['파일(F)','친구(B)','기능(A)','도구(T)','도움말(H)'].map(t => `<span>${t}</span>`).join('');
 
-/* ===== 티팟/케이브덕용 코드 생성 (1em = 폭의 1%, 최대 7.8px) ===== */
+/* ===== 티팟/케이브덕용 코드 생성 =====
+   1em = 화면 폭의 1% (780px 이상 7.8px, 500px 이하 5px 고정)
+   → 500px 기준 원본 px 값 ÷ 5 = em 값 */
 function build(d){
   const models = d.models.filter(m => m.name.trim());
   const rec = !models.length ? '' :
 `<div style="margin-top:2.1em;background:#fff;border:1px solid #9D9D9D;border-radius:1em;overflow:hidden">
-<div style="display:flex;justify-content:space-between;align-items:center;height:5em;padding:0 1em 0 1.2em;background:linear-gradient(#F5F5F5 43%,#D4D4D4 75%);border-bottom:1px solid #9D9D9D"><span style="font-size:3.2em;letter-spacing:.03em">🔎 추천모델</span><span style="font-size:2.8em;letter-spacing:.14em">▼</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;height:5em;padding:0 1em 0 1.2em;background:linear-gradient(#F5F5F5 43%,#D4D4D4 75%);border-bottom:1px solid #9D9D9D"><span style="font-size:3.2em;font-weight:700;letter-spacing:.03em">🔎 추천모델</span><span style="font-size:2.8em;letter-spacing:.14em">▼</span></div>
 <div style="display:flex;flex-direction:column;gap:1.8em;padding:1.6em 3em 1.8em;letter-spacing:.01em">${models.map(m =>
-`<div><div style="font-size:2.8em;line-height:1.5">${esc(m.name)}:</div>${m.reason.trim() ? `<div style="font-size:2.6em;line-height:1.25;color:#ACACAC">${br(m.reason)}</div>` : ''}</div>`).join('')}</div>
+`<div><div style="font-size:2.8em;line-height:1.5;font-weight:700">${esc(m.name)}:</div>${m.reason.trim() ? `<div style="font-size:2.6em;line-height:1.25;color:#ACACAC">${br(m.reason)}</div>` : ''}</div>`).join('')}</div>
 </div>`;
 
-  return `<div style="max-width:780px;margin:0 auto">
-<div style="container-type:inline-size">
-<div style="font-family:monospace;font-size:7.8px;font-size:min(1cqw,7.8px);line-height:1.3;color:#000;word-break:keep-all;word-wrap:break-word">
+  return `<div style="max-width:780px;margin:0 auto;font-family:monospace;font-size:7.8px;font-size:clamp(5px,1vw,7.8px);line-height:1.3;color:#000;word-break:keep-all;word-wrap:break-word">
 <img src="${IMG_TITLE}" style="display:block;width:100%">
-<div style="position:relative;height:2.41em;font-size:3.2em;letter-spacing:.14em;white-space:nowrap;background:linear-gradient(#F5F5F5,#D4D4D4 54%);border:1px solid #000;box-sizing:border-box">${MENU}</div>
-<div style="padding:3.4em 3em;background:#fff;border:1px solid #042B55;border-top:0;border-radius:0 0 1.6em 1.6em">
-<div style="margin:0 0 .55em .5em;font-size:4em;line-height:1.35">${esc(d.kao)} <span style="letter-spacing:.14em">▼PEACE</span></div>
-<div style="position:relative;overflow:hidden;padding:2.4em 2.8em 3.8em 1.6em;background:#D8EAA7;border:1px solid #4F8228;border-radius:1.6em">
-<img src="${IMG_DOT}" style="position:absolute;left:-24%;top:0;width:159.4%;max-width:none;transform:rotate(180deg);mix-blend-mode:soft-light">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;align-content:center;gap:0 .5em;min-height:2.41em;padding:.2em 1.53em;box-sizing:border-box;font-size:3.2em;letter-spacing:.14em;white-space:nowrap;background:linear-gradient(#F5F5F5,#D4D4D4 54%);border:1px solid #000">${MENU}</div>
+<div style="padding:3.4em 2.8em 3.2em;background:#fff;border:1px solid #042B55;border-top:0;border-radius:0 0 1.6em 1.6em">
+<div style="margin:0 0 .55em .5em;font-size:4em;line-height:1.35">${esc(d.kao)} <span style="letter-spacing:.14em">▼ PEACE</span></div>
+<div style="position:relative;overflow:hidden;padding:2.2em 2.6em 3.6em 1.4em;background:#D8EAA7;border:1px solid #4F8228;border-radius:1.6em">
+<img src="${IMG_DOT}" style="position:absolute;left:-24%;top:0;width:159.4%;max-width:none;mix-blend-mode:soft-light">
 <div style="position:relative">
-<div style="margin:0 0 .75em .44em;font-size:3.2em;line-height:1.25;color:#4F8228">✌크리에이터 코멘트</div>
+<div style="margin:0 0 .75em .44em;font-size:3.2em;line-height:1.25;font-weight:700;color:#4F8228">✌크리에이터 코멘트</div>
 <div style="display:flex;align-items:flex-start">
-<div style="flex:none;width:1.18em;font-size:10em;line-height:1">
-<div style="position:relative;z-index:1;height:1.34em;box-sizing:border-box;margin-right:-1px;padding:.14em 0 0 .1em;background:#fff;border:1px solid #4F8228;border-right:0;border-radius:.16em 0 0 .16em">😆</div>${icon('🎵',.64)}${icon('📱',.84)}${icon('🏠',.84)}</div>
+<div style="flex:none;width:1.229em;font-size:9.6em;line-height:1;text-align:center">
+<div style="position:relative;z-index:1;height:1.396em;box-sizing:border-box;margin-right:-1px;padding-top:.15em;background:#fff;border:1px solid #4F8228;border-right:0;border-radius:.104em 0 0 .104em">😆</div>${icon('🎵',.6875)}${icon('📱',.917)}${icon('🏠',.917)}</div>
 <div style="flex:1;min-width:0">
-<div style="min-height:70.1em;box-sizing:border-box;padding:3em 4.2em;background:#fff;border:1px solid #4F8228"><div style="font-size:2.8em;line-height:1.35;font-weight:700">${esc(d.nick)}:</div><div style="margin-top:.3em;font-size:2.6em;line-height:1.5">${br(d.body)}</div></div>
+<div style="min-height:70.1em;box-sizing:border-box;padding:2.8em 4em;background:#fff;border:1px solid #4F8228;border-radius:0 1em 1em 1em"><div style="font-size:2.8em;line-height:1.35;font-weight:700">${esc(d.nick)}:</div><div style="margin-top:.3em;font-size:2.6em;line-height:1.5">${br(d.body)}</div></div>
 ${rec}
-</div></div></div></div></div></div></div></div>`.replace(/\n/g,'');
+</div></div></div></div></div></div>`.replace(/\n/g,'');
 }
 
 /* ===== 입력 UI ===== */
@@ -89,6 +88,14 @@ const d = JSON.parse(localStorage.getItem(KEY) || 'null') || {
   models: [{name:'모델1', reason:'추천 이유'}, {name:'모델2', reason:'추천 이유'}]
 };
 let out = '';
+const f = $('stage');
+
+// 미리보기 창 높이를 내용에 맞춤
+function fit(){
+  const b = f.contentDocument && f.contentDocument.body;
+  if (b) f.style.height = b.scrollHeight + 'px';
+}
+f.onload = fit;
 
 function renderModels(){
   $('models').innerHTML = d.models.map((m,i) =>
@@ -98,7 +105,7 @@ function renderModels(){
 }
 function update(){
   out = build(d);
-  $('stage').innerHTML = out;
+  f.srcdoc = `<!DOCTYPE html><meta charset="UTF-8"><body style="margin:0;background:#eef1f4">${out}</body>`;
   $('count').textContent = `${out.length.toLocaleString()} / 10,000자`;
   $('count').className = out.length > 10000 ? 'over' : '';
   localStorage.setItem(KEY, JSON.stringify(d));
@@ -108,7 +115,11 @@ function update(){
 $('models').oninput = e => { const t = e.target; if (t.dataset.k){ d.models[t.dataset.i][t.dataset.k] = t.value; update(); } };
 $('models').onclick = e => { if (e.target.classList.contains('del')){ d.models.splice(e.target.dataset.i,1); renderModels(); update(); } };
 $('add').onclick = () => { d.models.push({name:'', reason:''}); renderModels(); update(); };
-$('w').oninput = () => { $('stage').style.width = $('w').value + 'px'; $('wv').textContent = $('w').value + 'px'; };
+$('w').oninput = () => {
+  f.style.width = $('w').value + 'px';
+  $('wv').textContent = $('w').value + 'px';
+  setTimeout(fit, 30);
+};
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(out); }
   catch { const t = document.createElement('textarea'); t.value = out; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
@@ -116,7 +127,7 @@ $('copy').onclick = async () => {
   setTimeout(() => $('copy').textContent = '📋 코드 복사', 1500);
 };
 
-renderModels(); update(); $('w').oninput();
+renderModels(); $('w').oninput(); update();
 </script>
 </body>
 </html>
