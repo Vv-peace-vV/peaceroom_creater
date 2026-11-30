@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEACEROOM 생성기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#eef1f4;font-family:sans-serif;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;justify-content:center}
+.panel{width:340px;max-width:100%;background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px #0002}
+label{display:block;margin:12px 0 4px;font-size:13px;font-weight:bold}
+input,textarea{width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;font:inherit;font-size:14px}
+textarea{height:120px;resize:vertical}
+.model{position:relative;margin-top:8px;padding:10px 28px 10px 10px;border:1px dashed #9D9D9D;border-radius:6px;background:#fafafa}
+.model textarea{height:50px;margin-top:6px}
+.del{position:absolute;top:6px;right:6px;border:0;background:none;color:#c00;font-size:16px;cursor:pointer}
+.btn{width:100%;margin-top:10px;padding:10px;border:0;border-radius:6px;background:#4F8228;color:#fff;font-size:15px;cursor:pointer}
+.btn.sub{background:#ddd;color:#333}
+#count{margin-top:8px;font-size:12px;color:#666}
+#count.over{color:#d00;font-weight:bold}
+.right{flex:1;min-width:300px;max-width:800px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}
+#stage{max-width:100%;margin:0 auto}
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <label>카오모지</label><input id="kao">
+  <label>닉네임</label><input id="nick">
+  <label>본문</label><textarea id="body"></textarea>
+  <label>추천모델</label><div id="models"></div>
+  <button class="btn sub" id="add">+ 모델 추가</button>
+  <button class="btn" id="copy">📋 코드 복사</button>
+  <div id="count"></div>
+</div>
+
+<div class="right">
+  <div class="bar">미리보기 폭 <input type="range" id="w" min="320" max="780" value="780" style="flex:1"><span id="wv">780px</span></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+const IMG_TITLE = 'https://i.imgur.com/Td0oBEn.png';
+const IMG_DOT   = 'https://i.imgur.com/QLU7Fuy.png';
+
+const $   = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const br  = s => esc(s.trim()).replace(/\n/g,'<br>');
+const icon = (e,m) => `<div style="margin-top:${m}em">${e}</div>`;
+
+/* ===== 티팟/케이브덕용 코드 생성 ===== */
+function build(d){
+  const models = d.models.filter(m => m.name.trim());
+  const rec = !models.length ? '' :
+`<div style="margin-top:.65em;border:1px solid #9D9D9D;border-radius:5px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:.2em .375em;background:linear-gradient(#F5F5F5 43%,#D4D4D4 75%);border-bottom:1px solid #9D9D9D;letter-spacing:.03em"><span>🔎 추천모델</span><span style="font-size:.875em;letter-spacing:.14em">▼</span></div>
+<div style="padding:.5em .9375em .0625em;background:#fff">${models.map(m =>
+`<div style="margin-bottom:.5em;letter-spacing:.01em"><div style="font-size:.875em">${esc(m.name)}:</div><div style="font-size:.8125em;color:#ACACAC">${br(m.reason)}</div></div>`).join('')}</div>
+</div>`;
+
+  return `<div style="container-type:inline-size;width:100%;max-width:780px;margin:0 auto">
+<img src="${IMG_TITLE}" style="display:block;width:100%">
+<div style="font-family:monospace;font-size:16px;font-size:clamp(16px,3.2cqw,24.96px);line-height:1.4;color:#000;background:#fff;border:1px solid #042B55;border-top:0;border-radius:0 0 .5em .5em;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .5em;padding:.55em 1.5em;background:linear-gradient(#F5F5F5,#D4D4D4 54%);border-bottom:1px solid #000;letter-spacing:.14em"><span>파일(F)</span><span>친구(B)</span><span>기능(A)</span><span>도구(T)</span><span>도움말(H)</span></div>
+<div style="padding:1.0625em .9375em .9375em">
+<div style="margin:0 0 .55em .5em;font-size:1.25em">${esc(d.kao)} <span style="letter-spacing:.14em">▼PEACE</span></div>
+<div style="padding:.75em .875em 1.1875em .5em;background:#D8EAA7 url(${IMG_DOT}) center/159% auto;background-blend-mode:soft-light;border:1px solid #4F8228;border-radius:.5em">
+<div style="margin:0 0 .6em .4375em;color:#4F8228">✌크리에이터 코멘트</div>
+<div style="display:flex;align-items:flex-start">
+<div style="width:1.18em;flex-shrink:0;font-size:3.125em;line-height:1;text-align:center">
+<div style="position:relative;z-index:1;margin-right:-1px;padding:.16em 0;background:#fff;border:1px solid #4F8228;border-right:0;border-radius:4px 0 0 4px">😆</div>${icon('🎵',.66)}${icon('📱',.84)}${icon('🏠',.84)}</div>
+<div style="flex:1;min-width:0">
+<div style="min-height:21.9em;padding:.9375em 1.3125em;background:#fff;border:1px solid #4F8228"><div style="font-size:.875em">${esc(d.nick)}:</div><div style="margin-top:.3em;font-size:.8125em;line-height:1.6">${br(d.body)}</div></div>
+${rec}
+</div></div></div></div></div></div>`.replace(/\n/g,'');
+}
+
+/* ===== 입력 UI ===== */
+const KEY = 'peaceroom';
+const d = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  kao: '(๑˃̵ᴗ˂̵)و', nick: 'V_peace_vV',
+  body: '여기에 본문을 입력하세요.\n줄바꿈도 그대로 들어가요!',
+  models: [{name:'모델1', reason:'추천 이유'}, {name:'모델2', reason:'추천 이유'}]
+};
+let out = '';
+
+function renderModels(){
+  $('models').innerHTML = d.models.map((m,i) =>
+    `<div class="model"><button class="del" data-i="${i}">✕</button>
+     <input data-i="${i}" data-k="name" placeholder="모델 이름" value="${esc(m.name)}">
+     <textarea data-i="${i}" data-k="reason" placeholder="추천 이유">${esc(m.reason)}</textarea></div>`).join('');
+}
+function update(){
+  out = build(d);
+  $('stage').innerHTML = out;
+  $('count').textContent = `${out.length.toLocaleString()} / 10,000자`;
+  $('count').className = out.length > 10000 ? 'over' : '';
+  localStorage.setItem(KEY, JSON.stringify(d));
+}
+
+['kao','nick','body'].forEach(k => { $(k).value = d[k]; $(k).oninput = () => { d[k] = $(k).value; update(); }; });
+$('models').oninput = e => { const t = e.target; if (t.dataset.k){ d.models[t.dataset.i][t.dataset.k] = t.value; update(); } };
+$('models').onclick = e => { if (e.target.classList.contains('del')){ d.models.splice(e.target.dataset.i,1); renderModels(); update(); } };
+$('add').onclick = () => { d.models.push({name:'', reason:''}); renderModels(); update(); };
+$('w').oninput = () => { $('stage').style.width = $('w').value + 'px'; $('wv').textContent = $('w').value + 'px'; };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(out); }
+  catch { const t = document.createElement('textarea'); t.value = out; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  $('copy').textContent = '✅ 복사됨!';
+  setTimeout(() => $('copy').textContent = '📋 코드 복사', 1500);
+};
+
+renderModels(); update(); $('w').oninput();
+</script>
+</body>
+</html>
